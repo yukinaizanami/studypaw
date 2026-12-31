@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Study Post — Cozy Focus Timer &amp; Lo-Fi Studio</title>
+  <meta name="description" content="Study Post v1.6.7 — A calm, offline-first focus timer with Allowlist mode, Focus Buddy, built-in lo-fi studio, and break-only study rooms." />
+  <meta name="theme-color" content="#110d1e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Study Post" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Study Post — Cozy Focus Timer &amp; Lo-Fi Studio" />
+  <meta property="og:description" content="Free, offline-first focus timer with Allowlist mode, Focus Buddy, lo-fi synth studio, and break-only study rooms." />
+  <meta property="og:image" content="https://yukinaizanami.github.io/studypaw/og-preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="StudyPaws — Cozy Focus Timer &amp; Lo-Fi Studio" />
+  <meta name="twitter:description" content="Free, offline-first focus timer with a built-in lo-fi synth studio, break-only study rooms, and a pet buddy." />
+  <meta name="twitter:image" content="https://yukinaizanami.github.io/studypaw/og-preview.png" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="wp-sakura">
+  <!-- Full-bleed aesthetic wallpaper layers -->
+  <div id="customWpLayer" class="custom-wp-layer" aria-hidden="true"></div>
+  <canvas id="wpCanvas" class="wp-canvas" aria-hidden="true"></canvas>
+  <div class="wp-scrim" aria-hidden="true"></div>
+
+  <!-- Toast notification stack -->
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <!-- WELCOME MOONPIE Get Started Screen -->
+  <div id="welcomeScreen" class="welcome-screen hidden" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+    <div class="welcome-card glass-card">
+      <div class="welcome-moon-badge">🌙 ✨</div>
+      <div class="welcome-pet-wrap" id="welcomePetPreview"></div>
+      <h1 id="welcomeTitle" class="welcome-title">WELCOME MOONPIE</h1>
+      <p class="welcome-subtitle">Your cozy focus sanctuary — strict focus lock, boosted lo-fi studio, custom profile &amp; study buddies.</p>
+
+      <div class="welcome-quick-setup">
+        <div class="welcome-field">
+          <label for="welcomeNameInput">Your Name</label>
+          <input type="text" id="welcomeNameInput" maxlength="20" placeholder="Moonpie" />
+        </div>
+        <div class="welcome-species-row">
+          <button type="button" class="welcome-chip active" data-w-species="cat" id="wCatBtn">🐱 Cat Buddy</button>
+          <button type="button" class="welcome-chip" data-w-species="dog" id="wDogBtn">🐶 Dog Buddy</button>
+        </div>
+        <div class="welcome-wp-row" id="welcomeWpRow"></div>
+      </div>
+
+      <button type="button" id="btnGetStarted" class="welcome-start-btn">
+        <span>Get Started</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </button>
+      <button type="button" id="btnWelcomeGmail" class="gmail-signin-btn" style="margin-top:10px;width:100%">
+        <span class="g-dot">G</span>
+        <span id="welcomeGmailLabel">Sign in with Gmail</span>
+      </button>
+      <div class="welcome-platform-tag" id="welcomePlatformTag">Study Post v1.6.7 • Focus Studio</div>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div class="app-shell">
+    <!-- Top Header Bar -->
+    <header class="top-bar">
+      <div class="brand-chip" id="openProfileQuick">
+        <img src="./icons/icon-192.png" alt="Study Post" class="brand-app-icon" />
+        <span class="brand-dot hidden" id="headerPetEmoji">🐱</span>
+        <div class="brand-meta">
+          <div class="brand-name" id="headerGreeting">Study Post</div>
+          <div class="brand-sub" id="headerGoalStatus">0m / 3h goal</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn hidden" id="btnWebAppsModal" title="Install Web App &amp; Downloads" aria-label="Install Web App and Downloads">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+        </button>
+        <button class="icon-btn" id="btnWallpaperModal" title="Wallpapers" aria-label="Wallpapers">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5L5 20"/></svg>
+        </button>
+        <button class="icon-btn" id="btnTimerSettings" title="Timer Settings" aria-label="Timer Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Tab Views -->
+    <main class="views-container">
+
+      <!-- TAB 1: FOCUS TIMER & PET BUDDY -->
+      <section id="view-focus" class="tab-view active">
+        <!-- Phase Selector Pills -->
+        <div class="phase-switcher">
+          <button class="phase-pill active" id="pillFocus" data-phase="focus">Focus • <span id="pillFocusMin">30m</span></button>
+          <button class="phase-pill" id="pillBreak" data-phase="break">Break • <span id="pillBreakMin">5m</span></button>
+          <button class="phase-pill" id="pillLong" data-phase="long">Long • <span id="pillLongMin">15m</span></button>
+        </div>
+        <div id="strictLockBanner" class="strict-lock-banner hidden">
+          <div class="strict-lock-top">
+            <span id="strictLockText">🔒 Strict Focus Lock active — app stays locked until break</span>
+            <strong id="strictLockCountdown">30:00</strong>
+          </div>
+          <div class="strict-lock-actions">
+            <button type="button" id="btnReenterFullscreen" class="reenter-fs-btn hidden">⛶ Return to Fullscreen</button>
+            <button type="button" id="btnEmergencyExit" class="emergency-exit-btn">🚨 Emergency Exit</button>
+          </div>
+        </div>
+        <div id="breakFreeBanner" class="break-free-banner hidden">
+          <div class="break-free-top">
+            <span id="breakFreeText">☕ Break active — free to use other apps! Auto-return in</span>
+            <strong id="breakFreeCountdown">05:00</strong>
+          </div>
+        </div>
+        <div id="emergencyUnlockBanner" class="break-free-banner hidden">
+          <div class="break-free-top">
+            <span>⏳ 2-Minute Emergency Unlock active — re-locking in</span>
+            <strong id="emergencyUnlockCountdown">02:00</strong>
+          </div>
+        </div>
+
+        <!-- Circular Aesthetic Timer -->
+        <div class="timer-stage">
+          <div class="timer-ring-wrap">
+            <svg class="timer-ring" viewBox="0 0 260 260">
+              <defs>
+                <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="var(--accent)" />
+                  <stop offset="100%" stop-color="var(--accent-2)" />
+                </linearGradient>
+              </defs>
+              <circle class="ring-track" cx="130" cy="130" r="112" />
+              <circle class="ring-progress" id="ringProgress" cx="130" cy="130" r="112" />
+            </svg>
+            <div class="timer-inner">
+              <div class="timer-phase-label" id="timerPhaseLabel">FOCUS SESSION</div>
+              <div class="timer-digits" id="timerDigits">30:00</div>
+              <div class="timer-cycle-info" id="timerCycleInfo">Cycle 1 of 6 • 3h Goal</div>
+              <div class="break-lock-pill" id="breakLockStatusPill">🔒 Group chat opens on break</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pet Guide Companion Card -->
+        <div class="pet-stage glass-card">
+          <button class="pet-avatar-btn" id="petTapArea" aria-label="Pet your focus buddy">
+            <div class="pet-svg-box" id="petSvgContainer"></div>
+            <div class="pet-hearts" id="petHeartsLayer"></div>
+          </button>
+          <div class="pet-guide-body">
+            <div class="pet-header-row">
+              <div>
+                <span class="pet-name" id="petNameLabel">Mochi</span>
+                <span class="pet-lvl-badge" id="petLevelBadge">Lv.1 Cat</span>
+              </div>
+              <button class="mini-chip-btn" id="btnSwitchPet">Switch Pet</button>
+            </div>
+            <p class="pet-speech" id="petSpeechBubble">"Ready for a calm 30-minute sprint? Tap me anytime for a boost!"</p>
+            <div class="pet-mood-row">
+              <div class="mood-bar-wrap">
+                <div class="mood-bar-fill" id="petMoodBar" style="width: 78%"></div>
+              </div>
+              <span class="mood-text" id="petMoodText">Cozy 78%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Timer Controls -->
+        <div class="timer-controls">
+          <button class="ctrl-secondary" id="btnResetTimer" title="Reset" aria-label="Reset timer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          </button>
+          <button class="ctrl-primary" id="btnStartPause">
+            <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            <span id="startPauseLabel">Start Focus</span>
+          </button>
+          <button class="ctrl-secondary" id="btnSkipPhase" title="Skip to next phase" aria-label="Skip phase">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 4 10 8-10 8V4z"/><path d="M19 5v14"/></svg>
+          </button>
+        </div>
+
+        <!-- Daily Goal Progress + Mini Audio Bar -->
+        <div class="quick-grid">
+          <div class="glass-card goal-mini-card" id="openGoalSettings">
+            <div class="label-row">
+              <span class="micro-label">TODAY'S GOAL</span>
+              <span class="micro-accent" id="dailyPctText">0%</span>
+            </div>
+            <div class="goal-big-num" id="dailyMinutesText">0m <small>/ 3h</small></div>
+            <div class="progress-track"><div class="progress-fill" id="dailyProgressFill"></div></div>
+          </div>
+          <div class="glass-card music-mini-card" id="quickMusicToggle">
+            <div class="label-row">
+              <span class="micro-label">LO-FI STUDIO</span>
+              <div class="eq-bars" id="miniEqBars"><span></span><span></span><span></span></div>
+            </div>
+            <div class="music-mini-title" id="miniTrackName">Midnight Lo-Fi</div>
+            <div class="music-mini-sub" id="miniTrackState">Tap to play • Ad-Free</div>
+          </div>
+        </div>
+
+        <!-- Quick Presets Strip -->
+        <div class="preset-strip">
+          <button class="preset-btn active" data-focus="30" data-break="5" data-long="15">30 / 5</button>
+          <button class="preset-btn" data-focus="25" data-break="5" data-long="15">25 / 5</button>
+          <button class="preset-btn" data-focus="50" data-break="10" data-long="20">50 / 10</button>
+          <button class="preset-btn" data-focus="60" data-break="15" data-long="30">60 / 15</button>
+          <button class="preset-btn custom-btn" id="btnCustomHoursPreset">+ Hours</button>
+        </div>
+
+        <!-- Break Wellness Card (visible during breaks) -->
+        <div id="breakWellnessCard" class="glass-card break-wellness-card hidden">
+          <div class="card-head-row" style="margin-bottom:8px;">
+            <h3>☕ Break Wellness</h3>
+            <span class="soft-chip">No scrolling!</span>
+          </div>
+          <div class="wellness-grid">
+            <div class="wellness-pill">💧 Drink Water</div>
+            <div class="wellness-pill">🧘 Stretch Shoulders</div>
+            <div class="wellness-pill">👀 20-20-20 Eye Rest</div>
+          </div>
+        </div>
+
+        <!-- Allowlist Mode Card -->
+        <div id="allowlistCard" class="glass-card allowlist-card">
+          <div class="card-head-row" style="margin-bottom:6px;">
+            <div>
+              <h3>🛡️ Allowlist Mode</h3>
+              <p class="micro-sub">Helpful apps stay open • Distractions blocked during focus</p>
+            </div>
+            <button type="button" class="mini-chip-btn" id="btnConfigAllowlist">Configure</button>
+          </div>
+          <div class="allowlist-grid" id="allowlistLauncherGrid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: GROUP STUDY & BREAK-ONLY CHAT -->
+      <section id="view-rooms" class="tab-view">
+        <div class="section-head">
+          <div>
+            <h2>Study Rooms</h2>
+            <p class="sub-text">Chat, notes &amp; materials unlock strictly during breaks ✨</p>
+          </div>
+          <div class="head-btns">
+            <button class="mini-chip-btn" id="btnSyncConfig">Sync</button>
+            <button class="mini-chip-btn accent" id="btnJoinRoom">+ Room</button>
+          </div>
+        </div>
+
+        <!-- Room selector strip -->
+        <div class="room-tabs" id="roomTabsContainer"></div>
+
+        <!-- Active room header card -->
+        <div class="glass-card room-banner">
+          <div class="room-banner-top">
+            <div>
+              <div class="room-code-badge" id="activeRoomCode">LOFI-305</div>
+              <h3 id="activeRoomName">Midnight Lo-Fi Hall</h3>
+            </div>
+            <button class="mini-chip-btn" id="btnShareRoom">Invite</button>
+          </div>
+          <div class="room-mode-note" id="roomModeNote">
+            <span class="status-dot demo"></span> Demo Study Group • Connect a WebSocket relay in Sync for multi-device chat
+          </div>
+          <div class="member-strip" id="roomMembersStrip"></div>
+        </div>
+
+        <!-- Break-Only Chat & Shared Materials Container -->
+        <div class="glass-card chat-panel">
+          <div class="chat-panel-header">
+            <div class="chat-status-wrap">
+              <span class="lock-icon-badge" id="chatHeaderIcon">🔒</span>
+              <div>
+                <div class="chat-title" id="chatLockTitle">Chat &amp; Notes Locked for Focus</div>
+                <div class="chat-sub" id="chatLockSubtitle">Unlocks automatically when your break begins</div>
+              </div>
+            </div>
+            <button class="mini-chip-btn" id="btnJumpToBreak">Start Break</button>
+          </div>
+
+          <div class="room-mode-tabs">
+            <button type="button" class="room-mode-tab active" data-rmode="chat">💬 Break Chat</button>
+            <button type="button" class="room-mode-tab" data-rmode="notes">📚 Notes &amp; Materials <span class="rmode-count" id="notesCountBadge">0</span></button>
+          </div>
+
+          <!-- Chat Panel View -->
+          <div id="roomChatPane" class="room-subpane active">
+            <div class="chat-messages" id="chatMessagesList"></div>
+            <div id="typingIndicatorBar" class="typing-indicator hidden"></div>
+
+            <!-- Strict Break-Only Composer -->
+            <div class="chat-composer-wrap" id="chatComposerWrap">
+              <div class="chat-lock-overlay" id="chatLockOverlay">
+                <span>🔒 Chat &amp; sharing enabled only during breaks</span>
+                <strong id="chatUnlockCountdown">Switch to Break or finish Focus to chat</strong>
+              </div>
+              <div class="quick-chat-chips" id="quickChatChips">
+                <button type="button" class="qchat-chip" data-qmsg="Good sprint everyone! 🔥">Good sprint! 🔥</button>
+                <button type="button" class="qchat-chip" data-qmsg="Hydration check 💧 drink water!">Hydration 💧</button>
+                <button type="button" class="qchat-chip" data-qmsg="Stretch your shoulders ✨">Stretch ✨</button>
+                <button type="button" class="qchat-chip" data-qmsg="Back to focus soon ☕">BRB ☕</button>
+              </div>
+              <div id="replyPreviewBar" class="reply-preview-bar hidden">
+                <div class="reply-preview-text" id="replyPreviewText">Replying to...</div>
+                <button type="button" class="reply-cancel-btn" id="btnCancelReply" aria-label="Cancel reply">✕</button>
+              </div>
+              <form class="chat-composer" id="chatForm">
+                <button type="button" class="chat-attach-btn" id="btnChatAttach" title="Share note or file" aria-label="Share note or material">📎</button>
+                <input type="text" id="chatInput" maxlength="500" placeholder="Say hi during your break..." autocomplete="off" />
+                <button type="submit" id="chatSendBtn" aria-label="Send message">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Notes & Materials Panel View -->
+          <div id="roomNotesPane" class="room-subpane">
+            <div class="materials-list" id="materialsList"></div>
+
+            <div class="notes-composer-wrap" id="notesComposerWrap">
+              <div class="chat-lock-overlay" id="notesLockOverlay">
+                <span>🔒 Sharing notes &amp; materials is break-only</span>
+                <strong id="notesUnlockCountdown">Wait for break time to share</strong>
+              </div>
+              <div class="notes-action-bar">
+                <input type="file" id="materialFileInput" accept=".pdf,.txt,.md,.csv,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,image/*" hidden />
+                <button type="button" class="mini-chip-btn accent" id="btnShareNoteModal">📝 + Note</button>
+                <button type="button" class="mini-chip-btn" id="btnShareLinkModal">🔗 + Link</button>
+                <button type="button" class="mini-chip-btn" id="btnUploadMaterial">📎 + File</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: AD-FREE LO-FI STUDIO & YT MUSIC -->
+      <section id="view-music" class="tab-view">
+        <div class="section-head">
+          <div>
+            <h2>Focus Music</h2>
+            <p class="sub-text">100% Free offline Lo-Fi • YT Music launcher</p>
+          </div>
+          <span class="adfree-badge">AD-FREE</span>
+        </div>
+
+        <!-- Built-in Synthesized Lo-Fi Player -->
+        <div class="glass-card lofi-player-card">
+          <div class="vinyl-row">
+            <div class="vinyl-disc" id="vinylDisc">
+              <div class="vinyl-center">
+                <span id="vinylEmoji">🎵</span>
+              </div>
+            </div>
+            <div class="vinyl-meta">
+              <span class="micro-label">BUILT-IN OFFLINE STUDIO</span>
+              <h3 id="nowPlayingTitle">Midnight Lo-Fi Beat</h3>
+              <p class="sub-text" id="nowPlayingDesc">Warm Rhodes chords • Soft boom-bap</p>
+            </div>
+          </div>
+
+          <div class="lofi-transport">
+            <button class="icon-btn-round" id="btnPrevTrack" aria-label="Previous track">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+            </button>
+            <button class="play-big-btn" id="btnToggleMusic" aria-label="Play or pause music">
+              <svg id="musicPlaySvg" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+            <button class="icon-btn-round" id="btnNextTrack" aria-label="Next track">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+            </button>
+          </div>
+
+          <div class="slider-row">
+            <span class="slider-label">Master Volume <span id="volBoostBadge" class="vol-boost-badge hidden">BOOST</span></span>
+            <input type="range" id="masterVolSlider" min="0" max="200" value="90" />
+            <span class="slider-val" id="masterVolVal">90%</span>
+          </div>
+          <div class="vol-quick-row">
+            <button type="button" class="vol-preset-btn" data-vol="50">50%</button>
+            <button type="button" class="vol-preset-btn" data-vol="100">100%</button>
+            <button type="button" class="vol-preset-btn" data-vol="150">150%+</button>
+            <button type="button" class="vol-preset-btn" data-vol="200">200% MAX</button>
+          </div>
+
+          <div class="track-list" id="lofiTrackList"></div>
+        </div>
+
+        <!-- Ambient Mixer -->
+        <div class="glass-card mixer-card">
+          <div class="card-head-row">
+            <h3>Ambient Sound Mixer</h3>
+            <button class="mini-chip-btn" id="btnResetMixer">Mute All</button>
+          </div>
+          <div class="mixer-list" id="ambientMixerList"></div>
+        </div>
+
+        <!-- YT Music Integration (In-App Player + External Launcher) -->
+        <div class="glass-card yt-card">
+          <div class="card-head-row">
+            <div>
+              <h3>YouTube &amp; YT Music</h3>
+              <p class="micro-sub">Paste any video/playlist link to play in-app, or launch YT Music</p>
+            </div>
+            <button class="mini-chip-btn accent" id="btnAddYtLink">+ Save Link</button>
+          </div>
+          <form class="yt-search-row" id="ytQuickForm">
+            <input type="text" id="ytQuickInput" placeholder="Paste YouTube URL or search (e.g. minecraft lofi)..." autocomplete="off" />
+            <button type="submit" class="mini-chip-btn accent" id="btnYtQuickGo">Play / Go</button>
+          </form>
+          <div id="ytEmbedBox" class="yt-embed-box hidden">
+            <div class="yt-embed-head">
+              <span class="yt-embed-title" id="ytEmbedTitle">YouTube Player</span>
+              <div class="yt-embed-actions">
+                <button type="button" class="mini-chip-btn" id="btnYtOpenExt">Open YT ↗</button>
+                <button type="button" class="mini-chip-btn" id="btnYtCloseEmbed">✕</button>
+              </div>
+            </div>
+            <div class="yt-embed-frame-wrap">
+              <iframe id="ytEmbedFrame"
+                title="YouTube Focus Player"
+                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="yt-quick-grid" id="ytQuickLinks"></div>
+          <div class="yt-saved-list" id="ytSavedLinks"></div>
+          <p class="honest-note">
+            Tip: Video &amp; playlist URLs play right inside StudyPaws (even during Focus Lock). Search links open directly in YouTube Music. For 100% free, offline, ad-free focus music, use the built-in Lo-Fi &amp; Minecraft Studio above.
+          </p>
+        </div>
+      </section>
+
+      <!-- TAB 4: ACHIEVEMENTS, SCOREBOARD & LEADERBOARD -->
+      <section id="view-awards" class="tab-view">
+        <div class="section-head">
+          <div>
+            <h2>Scoreboard</h2>
+            <p class="sub-text">XP, streaks, badges &amp; rankings</p>
+          </div>
+          <div class="xp-pill" id="awardsXpPill">0 XP</div>
+        </div>
+
+        <div class="subtab-bar">
+          <button class="subtab-btn active" data-subtab="scoreboard">Scoreboard</button>
+          <button class="subtab-btn" data-subtab="leaderboard">Leaderboard</button>
+          <button class="subtab-btn" data-subtab="badges">Badges</button>
+        </div>
+
+        <!-- Scoreboard -->
+        <div id="subtab-scoreboard" class="subtab-panel active">
+          <div class="stats-grid-4">
+            <div class="glass-card stat-tile">
+              <div class="stat-val" id="statTotalHours">0.0h</div>
+              <div class="stat-lbl">Total Focus</div>
+            </div>
+            <div class="glass-card stat-tile">
+              <div class="stat-val" id="statSessions">0</div>
+              <div class="stat-lbl">Sessions</div>
+            </div>
+            <div class="glass-card stat-tile">
+              <div class="stat-val" id="statStreak">0d</div>
+              <div class="stat-lbl">Streak</div>
+            </div>
+            <div class="glass-card stat-tile">
+              <div class="stat-val" id="statLevel">Lv.1</div>
+              <div class="stat-lbl">Rank Level</div>
+            </div>
+          </div>
+
+          <div class="glass-card chart-card">
+            <div class="card-head-row">
+              <h3>Last 7 Days</h3>
+              <span class="micro-accent" id="weekTotalLabel">0m this week</span>
+            </div>
+            <div class="bar-chart" id="weeklyBarChart"></div>
+          </div>
+
+          <div class="glass-card log-card">
+            <h3>Recent Sessions</h3>
+            <div class="session-log" id="sessionLogList"></div>
+          </div>
+        </div>
+
+        <!-- Leaderboard -->
+        <div id="subtab-leaderboard" class="subtab-panel">
+          <div class="lb-filter-row">
+            <button class="mini-chip-btn active" data-lb="daily">Daily</button>
+            <button class="mini-chip-btn" data-lb="weekly">Weekly</button>
+            <button class="mini-chip-btn" data-lb="alltime">All-Time</button>
+          </div>
+          <div class="glass-card podium-card" id="leaderboardPodium"></div>
+          <div class="glass-card lb-list-card" id="leaderboardList"></div>
+        </div>
+
+        <!-- Badges -->
+        <div id="subtab-badges" class="subtab-panel">
+          <div class="glass-card badges-summary">
+            <span id="badgesUnlockedCount">0 / 12 Unlocked</span>
+            <div class="progress-track"><div class="progress-fill" id="badgesProgressFill"></div></div>
+          </div>
+          <div class="badges-grid" id="badgesGrid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: PROFILE & PET COMPANION -->
+      <section id="view-profile" class="tab-view">
+        <div class="glass-card profile-hero" id="profileHeroCard">
+          <div class="profile-avatar-ring frame-glow" id="profileAvatarCircle">🎓</div>
+          <h2 id="profileDisplayName">Scholar</h2>
+          <div class="profile-handle-row">
+            <span class="profile-handle" id="profileHandleText">@scholar</span>
+            <span class="profile-status-pill" id="profileStatusTag">Studying</span>
+          </div>
+          <p class="sub-text" id="profileBioText">Consistent 30/5 sessions every day.</p>
+          <div class="profile-xp-bar-wrap">
+            <div class="label-row">
+              <span class="micro-label" id="profileLevelTitle">Level 1 • Cozy Beginner</span>
+              <span class="micro-accent" id="profileXpProgressText">0 / 100 XP</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="profileXpBar"></div></div>
+          </div>
+          <div class="profile-actions-row">
+            <button class="mini-chip-btn accent" id="btnEditProfile">Customize Profile</button>
+            <button class="mini-chip-btn" id="btnShareProgress">Share Stats</button>
+            <button class="mini-chip-btn" id="btnReplayWelcome">Welcome</button>
+          </div>
+          <div class="account-bar" id="profileAccountBar">
+            <button type="button" class="gmail-signin-btn" id="btnOpenGmailLogin">
+              <span class="g-dot">G</span>
+              <span id="profileGmailBtnLabel">Sign in with Gmail</span>
+            </button>
+            <button type="button" class="mini-chip-btn hidden" id="btnGmailSignOut">Sign Out</button>
+          </div>
+        </div>
+
+        <!-- Pet Customization Card -->
+        <div class="glass-card profile-pet-card">
+          <div class="card-head-row">
+            <h3>Your Focus Buddy</h3>
+            <button class="mini-chip-btn accent" id="btnCustomizePet">Customize</button>
+          </div>
+          <div class="profile-pet-row">
+            <div class="profile-pet-preview" id="profilePetSvg"></div>
+            <div class="profile-pet-stats">
+              <h4 id="profilePetName">Mochi</h4>
+              <p class="sub-text" id="profilePetTypeDesc">Cream Mochi Cat • Lv.1</p>
+              <div class="pet-stat-chips">
+                <span class="soft-chip" id="petPetsCount">0 pets</span>
+                <span class="soft-chip" id="petHoursTogether">0.0h together</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- App Preferences -->
+        <div class="glass-card prefs-card">
+          <h3>Studio Preferences</h3>
+          <div class="pref-row">
+            <div>
+              <div class="pref-title">☀️ Light Mode</div>
+              <div class="pref-sub">Switch between calm dark and soft light theme</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="prefLightMode" /><span></span></label>
+          </div>
+          <div class="pref-row">
+            <div>
+              <div class="pref-title">🔒 Strict Focus Lock (No Exit)</div>
+              <div class="pref-sub">Pins app during Focus • Unlocks freely on Break</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="prefStrictLock" checked /><span></span></label>
+          </div>
+          <div class="pref-row">
+            <div>
+              <div class="pref-title">☕ Auto-return after Break</div>
+              <div class="pref-sub">Use other apps on break • Brings you back when break ends</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="prefAutoReturn" checked /><span></span></label>
+          </div>
+          <div class="pref-row">
+            <div>
+              <div class="pref-title">Auto-start Break / Focus</div>
+              <div class="pref-sub">Smoothly cycle between study and breaks</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="prefAutoStart" /><span></span></label>
+          </div>
+          <div class="pref-row">
+            <div>
+              <div class="pref-title">Keep Screen Awake</div>
+              <div class="pref-sub">Prevent sleep while timer is running</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="prefKeepAwake" /><span></span></label>
+          </div>
+          <div class="pref-row">
+            <div>
+              <div class="pref-title">Transition Chimes</div>
+              <div class="pref-sub">Gentle bell when break chat unlocks</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="prefChimes" checked /><span></span></label>
+          </div>
+          <div class="pref-row">
+            <div>
+              <div class="pref-title">Pause Lo-Fi on Breaks</div>
+              <div class="pref-sub">Quiet music automatically during breaks</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="prefPauseOnBreak" /><span></span></label>
+          </div>
+          <div class="pref-row clickable" id="btnOpenWallpapersFromProfile">
+            <div>
+              <div class="pref-title">Aesthetic Wallpapers</div>
+              <div class="pref-sub" id="prefWpName">Midnight Sakura (Animated)</div>
+            </div>
+            <span class="chevron">›</span>
+          </div>
+          <div class="pref-row clickable hidden" id="prefWebNotifsRow">
+            <div>
+              <div class="pref-title">Browser Notifications</div>
+              <div class="pref-sub" id="prefWebNotifsStatus">Tap to enable break &amp; focus alerts</div>
+            </div>
+            <button type="button" class="mini-chip-btn" id="btnEnableWebNotifs">Enable</button>
+          </div>
+          <div class="pref-row clickable hidden" id="btnOpenWebAppsFromProfile">
+            <div>
+              <div class="pref-title">Install Web App &amp; Desktop / APK</div>
+              <div class="pref-sub" id="prefWebAppSub">Offline PWA + Android, Windows &amp; Linux downloads</div>
+            </div>
+            <span class="chevron">›</span>
+          </div>
+        </div>
+
+        <!-- Backup & Restore -->
+        <div class="glass-card backup-card">
+          <div class="card-head-row" style="margin-bottom:6px;">
+            <div>
+              <h3>Backup &amp; Portable Save</h3>
+              <p class="micro-sub">Transfer XP, pet buddy, stats &amp; rooms between devices</p>
+            </div>
+          </div>
+          <div class="backup-actions-row">
+            <input type="file" id="importBackupInput" accept="application/json,.json" hidden />
+            <button type="button" class="mini-chip-btn accent" id="btnExportBackup">⬇ Export Backup (.json)</button>
+            <button type="button" class="mini-chip-btn" id="btnImportBackup">⬆ Restore Backup</button>
+          </div>
+        </div>
+
+        <!-- About Study Post v1.6.7 -->
+        <div class="glass-card about-card">
+          <div class="about-head">
+            <img src="./icons/icon-192.png" alt="Study Post" class="about-app-icon" />
+            <div>
+              <h3>Study Post <span class="soft-chip">v1.6.7</span></h3>
+              <p class="micro-sub">By Yukina Izanami • Focus Timer, Allowlist &amp; Study Rooms</p>
+            </div>
+          </div>
+          <div class="about-links-grid">
+            <a class="about-link-btn" href="https://t.me/Yukinaizanami" target="_blank" rel="noopener noreferrer">✈️ Telegram</a>
+            <a class="about-link-btn" href="https://www.instagram.com/yukinaizanami" target="_blank" rel="noopener noreferrer">📸 Instagram</a>
+            <a class="about-link-btn coffee" href="https://buymeacoffee.com/yukinaizanami" target="_blank" rel="noopener noreferrer">☕ Buy Me a Coffee</a>
+            <a class="about-link-btn" href="https://github.com/yukinaizanami" target="_blank" rel="noopener noreferrer">💻 GitHub</a>
+          </div>
+        </div>
+
+        <!-- Safety / Reset -->
+        <div class="glass-card danger-card">
+          <button class="text-danger-btn" id="btnResetDemoData">Reset All Local Data</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Glass Navigation -->
+    <nav class="bottom-nav" aria-label="Primary Navigation">
+      <button class="nav-item active" data-tab="focus">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/></svg>
+        <span>Focus</span>
+      </button>
+      <button class="nav-item" data-tab="rooms">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Rooms</span>
+        <span class="nav-dot" id="roomsUnlockDot"></span>
+        <span class="nav-unread-badge hidden" id="roomsUnreadBadge">0</span>
+      </button>
+      <button class="nav-item" data-tab="music">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <span>Music</span>
+      </button>
+      <button class="nav-item" data-tab="awards">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        <span>Awards</span>
+      </button>
+      <button class="nav-item" data-tab="profile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+        <span>Profile</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODALS -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+
+    <!-- Timer & Custom Study Hours Modal -->
+    <div id="modal-timer" class="modal-sheet hidden">
+      <div class="modal-head">
+        <h3>Custom Study &amp; Break Hours</h3>
+        <button class="modal-close" data-close="modal-timer">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Daily Study Goal (set any hours you want): <strong id="lblGoalHours">3.0 hrs</strong></label>
+          <div class="goal-input-row">
+            <input type="number" id="inputGoalHoursNum" min="0.1" step="0.25" value="3" placeholder="e.g. 8, 12, 16" />
+            <span class="goal-unit">hrs / day</span>
+          </div>
+          <input type="range" id="inputGoalHours" min="0.5" max="16" step="0.5" value="3" />
+          <div class="range-hints"><span>0.5h</span><span>4h</span><span>8h</span><span>12h</span><span>16h+</span></div>
+        </div>
+        <div class="hm-section">
+          <div class="hm-card">
+            <div class="hm-title">🎯 Study / Focus Duration</div>
+            <div class="hm-row">
+              <label>Hours <input type="number" id="inputFocusHours" min="0" max="24" value="0" /></label>
+              <label>Minutes <input type="number" id="inputFocusMin" min="0" max="59" value="30" /></label>
+            </div>
+          </div>
+          <div class="hm-card">
+            <div class="hm-title">☕ Break Duration (Other apps allowed)</div>
+            <div class="hm-row">
+              <label>Hours <input type="number" id="inputBreakHours" min="0" max="12" value="0" /></label>
+              <label>Minutes <input type="number" id="inputBreakMin" min="0" max="59" value="5" /></label>
+            </div>
+          </div>
+          <div class="hm-card">
+            <div class="hm-title">🌿 Long Break Duration</div>
+            <div class="hm-row">
+              <label>Hours <input type="number" id="inputLongHours" min="0" max="12" value="0" /></label>
+              <label>Minutes <input type="number" id="inputLongMin" min="0" max="59" value="15" /></label>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Long break every <strong id="lblCyclesBeforeLong">4</strong> focus sessions</label>
+          <input type="range" id="inputCyclesBeforeLong" min="1" max="12" step="1" value="4" />
+        </div>
+        <div class="plan-preview" id="studyPlanPreview">
+          Plan: 6 × 30m study + 5m break = 3.0 study hrs
+        </div>
+        <p class="break-return-note">
+          During break time, Focus Lock releases so you can freely use other apps. When your break hits 00:00, StudyPaws automatically brings you back to start your next focus session!
+        </p>
+        <button class="btn-primary-full" id="btnSaveTimerSettings">Apply Custom Schedule</button>
+      </div>
+    </div>
+
+    <!-- Aesthetic Wallpapers Modal -->
+    <div id="modal-wallpapers" class="modal-sheet hidden">
+      <div class="modal-head">
+        <h3>Aesthetic Wallpapers</h3>
+        <button class="modal-close" data-close="modal-wallpapers">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="wp-grid" id="wallpaperGrid"></div>
+        <div class="custom-wp-box">
+          <input type="file" id="customWpFileInput" accept="image/*" hidden />
+          <button class="mini-chip-btn accent" id="btnPickCustomWp">Upload Photo Wallpaper</button>
+          <button class="mini-chip-btn" id="btnClearCustomWp">Remove Photo</button>
+        </div>
+        <div class="form-group" style="margin-top:12px;">
+          <label>Backdrop Dimness: <strong id="lblWpDim">45%</strong></label>
+          <input type="range" id="inputWpDim" min="15" max="80" value="45" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Pet Guide Selector Modal -->
+    <div id="modal-pet" class="modal-sheet hidden">
+      <div class="modal-head">
+        <h3>Choose Your Focus Buddy</h3>
+        <button class="modal-close" data-close="modal-pet">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="pet-species-row">
+          <button class="species-btn active" data-species="cat" id="speciesCatBtn">🐱 Cat</button>
+          <button class="species-btn" data-species="dog" id="speciesDogBtn">🐶 Dog</button>
+        </div>
+        <div class="pet-modal-preview" id="petModalPreview"></div>
+        <div class="coat-grid" id="petCoatGrid"></div>
+        <div class="form-group">
+          <label>Buddy Name</label>
+          <input type="text" id="inputPetName" maxlength="16" placeholder="Mochi" />
+        </div>
+        <button class="btn-primary-full" id="btnSavePet">Save Focus Buddy</button>
+      </div>
+    </div>
+
+    <!-- Create / Join Room Modal -->
+    <div id="modal-room" class="modal-sheet hidden">
+      <div class="modal-head">
+        <h3>Create or Join Room</h3>
+        <button class="modal-close" data-close="modal-room">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Room Name</label>
+          <input type="text" id="inputRoomName" maxlength="28" placeholder="Finals Late Night" />
+        </div>
+        <div class="form-group">
+          <label>Room Code (share with friends)</label>
+          <input type="text" id="inputRoomCode" maxlength="14" placeholder="EXAM-305" style="text-transform:uppercase" />
+        </div>
+        <button class="btn-primary-full" id="btnConfirmCreateRoom">Join Room</button>
+      </div>
+    </div>
+
+    <!-- Live Relay Sync Modal (Real Multi-Device Group Study) -->
+    <div id="modal-sync" class="modal-sheet hidden">
+      <div class="modal-head">
+        <h3>Live Group Study Sync</h3>
+        <button class="modal-close" data-close="modal-sync">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="relay-host-box" id="relayHostBox">
+          <div class="relay-host-title" id="relayHostTitle">📡 Host a Live Room on Wi-Fi / LAN</div>
+          <p class="sub-text" id="relayHostDesc" style="margin:4px 0 8px;">Start the built-in relay server on this device (.exe / Linux), then share the URL with friends on phones (.apk) or laptops!</p>
+          <div class="form-row-2" id="relayHostBtnRow">
+            <button type="button" class="btn-primary-full" id="btnHostLanRelay">Start Room Host</button>
+            <button type="button" class="mini-chip-btn hidden" id="btnStopLanRelay">Stop Host</button>
+          </div>
+          <div class="relay-url-display hidden" id="relayHostedUrls"></div>
+        </div>
+        <div class="form-group" style="margin-top:12px;">
+          <label>Connect to a Friend's Room / Relay URL (ws:// or wss://)</label>
+          <input type="text" id="inputRelayUrl" placeholder="ws://192.168.1.42:8787/ws" />
+        </div>
+        <div class="form-row-2">
+          <button type="button" class="mini-chip-btn" id="btnDisconnectRelay">Use Local Mode</button>
+          <button type="button" class="btn-primary-full" id="btnConnectRelay">Save &amp; Connect</button>
+        </div>
+        <p class="honest-note" style="margin-top:10px;">
+          Same PC tabs sync automatically via BroadcastChannel. Same Wi-Fi (.exe + .apk + Linux) works via <strong>Start Room Host</strong> above. For friends across the internet, run <code>StudyPaws-linux --relay-only</code> or <code>StudyPaws.exe --relay-only</code> on any server with a <code>wss://</code> URL.
+        </p>
+      </div>
+    </div>
+
+    <!-- Sign in with Gmail Modal (.exe / .apk / Linux) -->
+    <div id="modal-gmail" class="modal-sheet hidden">
+      <div class="modal-head">
+        <h3>Sign In / Sign Up</h3>
+        <button class="modal-close" data-close="modal-gmail">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="gmailSignedInCard" class="gmail-signed-card hidden">
+          <div class="gmail-signed-email" id="gmailSignedEmail">you@gmail.com</div>
+          <div class="sub-text" id="gmailSignedType">Signed in • Linked to your Study Post profile</div>
+          <button type="button" class="mini-chip-btn" id="btnModalGmailSignOut" style="margin-top:8px;">Sign Out</button>
+        </div>
+        <div id="savedAccountsWrap" class="hidden" style="margin-bottom:12px;">
+          <div class="micro-label" style="margin-bottom:6px;">SAVED ACCOUNTS ON THIS DEVICE</div>
+          <div id="savedAccountsList" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+        <div class="form-group">
+          <label>Gmail or Email Address</label>
+          <input type="email" id="inputGmailEmail" placeholder="you@gmail.com" autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label>Display Name</label>
+          <input type="text" id="inputGmailName" maxlength="20" placeholder="Your Name" />
+        </div>
+        <button type="button" class="btn-primary-full" id="btnConfirmQuickGmail">Sign In / Create Account</button>
+
+        <details class="oauth-details" id="gmailOauthSection">
+          <summary>Verified Google OAuth 2.0 (Web, PWA &amp; Desktop)</summary>
+          <div class="form-group" style="margin-top:8px;">
+            <label>Google Cloud OAuth Client ID</label>
+            <input type="text" id="inputGoogleClientId" placeholder="123456-abc.apps.googleusercontent.com" />
+          </div>
+          <button type="button" class="gmail-signin-btn" id="btnStartGoogleOAuth" style="width:100%;">
+            <span class="g-dot">G</span>
+            <span>Continue with Google OAuth</span>
+          </button>
+          <p class="sub-text" style="margin-top:6px;line-height:1.35;">
+            Study Post never asks for your Google password. Accounts are saved locally and synced with your Study Room &amp; Leaderboard.
+          </p>
+        </details>
+      </div>
+    </div>
+
+    <!-- Add YT Music Link Modal -->
+    <div id="modal-yt" class="modal-sheet hidden">
+      <div class="modal-head">
+        <h3>Save YouTube Music Link</h3>
+        <button class="modal-close" data-close="modal-yt">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Label</label>
+          <input type="text" id="inputYtTitle" maxlength="32" placeholder="My Study Piano Mix" />
+        </div>
+        <div class="form-group">
+          <label>YouTube / YT Music URL or Search</label>
+          <input type="text" id="inputYtUrl" placeholder="https://youtu.be/... or https://music.youtube.com/playlist?list=..." />
+        </div>
+        <button class="btn-primary-full" id="btnSaveYtLink">Save Shortcut</button>
+      </div>
+    </div>
+
+    <!-- Edit Profile Modal (Full Custom Profile) -->
+    <div id="modal-profile" class="modal-sheet hidden">
+      <div class="modal-head">
+        <h3>Custom Profile</h3>
+        <button class="modal-close" data-close="modal-profile">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="profile-photo-edit-row">
+          <div class="profile-avatar-preview frame-glow" id="profileModalAvatarPreview">🎓</div>
+          <div class="profile-photo-btns">
+            <input type="file" id="profilePhotoFileInput" accept="image/*" hidden />
+            <button type="button" class="mini-chip-btn accent" id="btnUploadProfilePhoto">Upload Photo</button>
+            <button type="button" class="mini-chip-btn" id="btnClearProfilePhoto">Use Emoji</button>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>Display Name</label>
+            <input type="text" id="inputProfileName" maxlength="20" placeholder="Moonpie" />
+          </div>
+          <div class="form-group">
+            <label>Handle</label>
+            <input type="text" id="inputProfileHandle" maxlength="20" placeholder="@moonpie" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Focus Status Tag</label>
+          <input type="text" id="inputProfileStatus" maxlength="24" placeholder="Finals Grind ✨" />
+        </div>
+        <div class="form-group">
+          <label>Study Bio / Mantra</label>
+          <input type="text" id="inputProfileBio" maxlength="80" placeholder="One calm session at a time." />
+        </div>
+        <div class="form-group">
+          <label>Avatar Frame Style</label>
+          <div class="frame-picker-row" id="avatarFrameRow">
+            <button type="button" class="frame-opt active" data-frame="glow">Glow</button>
+            <button type="button" class="frame-opt" data-frame="sakura">Sakura</button>
+            <button type="button" class="frame-opt" data-frame="starlight">Starlight</button>
+            <button type="button" class="frame-opt" data-frame="classic">Classic</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Profile Accent Color</label>
+          <div class="accent-picker-row" id="profileAccentRow"></div>
+        </div>
+        <div class="form-group">
+          <label>Avatar Emoji (when no photo)</label>
+          <div class="emoji-picker-row" id="avatarEmojiRow"></div>
+        </div>
+        <button class="btn-primary-full" id="btnSaveProfile">Save Custom Profile</button>
+      </div>
+    </div>
+
+    <!-- Share Note / Material Link Modal (Break-Only) -->
+    <div id="modal-material" class="modal-sheet hidden">
+      <div class="modal-head">
+        <h3 id="modalMaterialHeading">Share Study Note</h3>
+        <button class="modal-close" data-close="modal-material">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Title</label>
+          <input type="text" id="inputMatTitle" maxlength="48" placeholder="Chapter 4 Formula Sheet" />
+        </div>
+        <div class="form-group" id="matUrlGroup">
+          <label>Material Link (Docs, Drive, PDF, Video)</label>
+          <input type="url" id="inputMatUrl" placeholder="https://docs.google.com/..." />
+        </div>
+        <div class="form-group">
+          <label id="lblMatBody">Note / Key Summary</label>
+          <textarea id="inputMatBody" rows="4" maxlength="1500" placeholder="Key points, formulas, or short description..."></textarea>
+        </div>
+        <button type="button" class="btn-primary-full" id="btnSubmitMaterial">Share to Study Room</button>
+      </div>
+    </div>
+
+    <!-- Confirm Reset Modal (Cross-platform replacement for confirm()) -->
+    <div id="modal-confirm-reset" class="modal-sheet hidden">
+      <div class="modal-head">
+        <h3>Reset Local Data?</h3>
+        <button class="modal-close" data-close="modal-confirm-reset">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="emergency-copy">This will clear all local study stats, rooms, custom profile photo, and settings on this device.</p>
+        <div class="emergency-actions">
+          <button type="button" class="btn-emergency-primary" id="btnConfirmResetData">Yes, Reset Everything</button>
+          <button type="button" class="mini-chip-btn" data-close="modal-confirm-reset">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Emergency Exit Modal -->
+    <div id="modal-emergency" class="modal-sheet hidden">
+      <div class="modal-head">
+        <h3>🚨 Emergency Exit</h3>
+        <button class="modal-close" data-close="modal-emergency">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="emergency-copy">
+          Need to leave right away? Emergency Exit will release Strict Focus Lock, unpin the app, and stop this session (no XP is awarded for an incomplete sprint).
+        </p>
+        <p class="emergency-tip" id="emergencyTipText">
+          Tip: You can also tap the Back button <strong>5 times quickly</strong> or use <strong>Emergency Exit</strong> on the notification bar.
+        </p>
+        <div class="emergency-actions">
+          <button type="button" class="btn-emergency-secondary" id="btnEmergencyTwoMin">⏳ 2-Minute Emergency Unlock (1/session)</button>
+          <button type="button" class="btn-emergency-primary" id="btnConfirmEmergencyMinimize">Unlock &amp; Minimize App</button>
+          <button type="button" class="btn-emergency-secondary" id="btnConfirmEmergencyStay">Just Unlock Focus</button>
+          <button type="button" class="mini-chip-btn" data-close="modal-emergency">Cancel — Stay Focused</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Focus Buddy Block Screen Modal -->
+    <div id="modal-buddy-block" class="modal-sheet hidden">
+      <div class="modal-head">
+        <h3>🛡️ Blocked During Focus</h3>
+        <button class="modal-close" data-close="modal-buddy-block">✕</button>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <div style="font-size:2.4rem;margin-bottom:8px;">🐾</div>
+        <h4 id="buddyBlockAppName" style="margin-bottom:6px;">Instagram is blocked</h4>
+        <p class="emergency-copy" id="buddyBlockMessage">
+          Focus Buddy says: "Not now, let's finish this session."
+        </p>
+        <div class="emergency-actions">
+          <button type="button" class="btn-primary-full" data-close="modal-buddy-block">Back to Focus</button>
+          <button type="button" class="mini-chip-btn" id="btnBlockUseEmergency">Use 2-Min Emergency Unlock</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Allowlist Configuration Modal -->
+    <div id="modal-allowlist" class="modal-sheet hidden">
+      <div class="modal-head">
+        <h3>🛡️ Configure Allowlist</h3>
+        <button class="modal-close" data-close="modal-allowlist">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="micro-sub" style="margin-bottom:10px;">Choose which helpful apps stay unlocked during Focus sessions:</p>
+        <div id="allowlistConfigList" class="allowlist-config-list"></div>
+        <button type="button" class="btn-primary-full" style="margin-top:12px;" data-close="modal-allowlist">Done</button>
+      </div>
+    </div>
+
+    <!-- Built-in Quick Notes Modal -->
+    <div id="modal-quick-notes" class="modal-sheet hidden">
+      <div class="modal-head">
+        <h3>📝 Study Notes</h3>
+        <button class="modal-close" data-close="modal-quick-notes">✕</button>
+      </div>
+      <div class="modal-body">
+        <textarea id="quickNotesTextarea" class="quick-notes-area" rows="8" placeholder="Write formulas, study tasks, or quick reminders... (auto-saved)"></textarea>
+        <div class="micro-sub" id="quickNotesSavedLabel" style="margin-top:6px;">Saved locally</div>
+      </div>
+    </div>
+
+    <!-- Built-in Study Calculator Modal -->
+    <div id="modal-calculator" class="modal-sheet hidden">
+      <div class="modal-head">
+        <h3>🧮 Study Calculator</h3>
+        <button class="modal-close" data-close="modal-calculator">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="text" id="calcDisplay" class="calc-display" readonly value="0" />
+        <div class="calc-grid" id="calcGrid">
+          <button type="button" class="calc-btn fn" data-calc="C">C</button>
+          <button type="button" class="calc-btn fn" data-calc="(">(</button>
+          <button type="button" class="calc-btn fn" data-calc=")">)</button>
+          <button type="button" class="calc-btn op" data-calc="/">÷</button>
+          <button type="button" class="calc-btn" data-calc="7">7</button>
+          <button type="button" class="calc-btn" data-calc="8">8</button>
+          <button type="button" class="calc-btn" data-calc="9">9</button>
+          <button type="button" class="calc-btn op" data-calc="*">×</button>
+          <button type="button" class="calc-btn" data-calc="4">4</button>
+          <button type="button" class="calc-btn" data-calc="5">5</button>
+          <button type="button" class="calc-btn" data-calc="6">6</button>
+          <button type="button" class="calc-btn op" data-calc="-">−</button>
+          <button type="button" class="calc-btn" data-calc="1">1</button>
+          <button type="button" class="calc-btn" data-calc="2">2</button>
+          <button type="button" class="calc-btn" data-calc="3">3</button>
+          <button type="button" class="calc-btn op" data-calc="+">+</button>
+          <button type="button" class="calc-btn" data-calc="0">0</button>
+          <button type="button" class="calc-btn" data-calc=".">.</button>
+          <button type="button" class="calc-btn fn" data-calc="DEL">⌫</button>
+          <button type="button" class="calc-btn eq" data-calc="=">=</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Web App Install & Native Downloads Modal -->
+    <div id="modal-webapp" class="modal-sheet hidden">
+      <div class="modal-head">
+        <h3>Study Post v1.6.7 • Web &amp; Downloads</h3>
+        <button class="modal-close" data-close="modal-webapp">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="webapp-install-card">
+          <div class="webapp-install-head">
+            <img src="./icons/icon-192.png" alt="StudyPaws Icon" class="webapp-icon-thumb" />
+            <div>
+              <div class="webapp-card-title">StudyPaws Web Studio</div>
+              <div class="sub-text" id="webAppInstallStatus">Works offline in your browser • Zero ads or tracking</div>
+            </div>
+          </div>
+          <button type="button" class="btn-primary-full hidden" id="btnInstallPwa">Install StudyPaws App</button>
+          <p class="honest-note" id="webAppInstallGuide" style="margin-top:8px;">
+            Install tip: Use your browser's <strong>Install app</strong> / <strong>Add to Home Screen</strong> option to run StudyPaws in its own offline window!
+          </p>
+        </div>
+
+        <div class="webapp-downloads-section">
+          <div class="micro-label" style="margin-bottom:8px;">NATIVE APPS (OS-LEVEL FOCUS LOCK &amp; LAN RELAY)</div>
+          <div class="download-grid">
+            <a class="download-tile" href="https://github.com/yukinaizanami/StudyPaws/releases" target="_blank" rel="noopener noreferrer">
+              <span class="dl-ico">📱</span>
+              <div>
+                <strong>Android (.apk)</strong>
+                <span>Task-lock + timer notification</span>
+              </div>
+            </a>
+            <a class="download-tile" href="https://github.com/yukinaizanami/StudyPaws/releases" target="_blank" rel="noopener noreferrer">
+              <span class="dl-ico">🪟</span>
+              <div>
+                <strong>Windows (.exe)</strong>
+                <span>Topmost focus lock + LAN host</span>
+              </div>
+            </a>
+            <a class="download-tile" href="https://github.com/yukinaizanami/StudyPaws#running--building" target="_blank" rel="noopener noreferrer">
+              <span class="dl-ico">🐧</span>
+              <div>
+                <strong>Linux (GTK4 / Binary)</strong>
+                <span>Hyprland lock + LAN relay</span>
+              </div>
+            </a>
+            <a class="download-tile" href="https://github.com/yukinaizanami/StudyPaws" target="_blank" rel="noopener noreferrer">
+              <span class="dl-ico">💜</span>
+              <div>
+                <strong>Source Code (GPL-3.0)</strong>
+                <span>View on GitHub</span>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="desktop-bridge.js"></script>
+  <script src="wallpapers-pets.js"></script>
+  <script src="audio-engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
