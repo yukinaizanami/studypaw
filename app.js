@@ -3281,20 +3281,43 @@
     syncBreakAndEmergencyUI();
     setInterval(syncBreakAndEmergencyUI, 1000);
 
-    // Web App / PWA Install Modal wiring
+    // Web App / PWA Install Modal wiring (iPhone Safari, Android, Windows, macOS, Linux)
     const webBtn = $('btnWebAppsModal');
     const installBtn = $('btnInstallPwa');
     const installStatus = $('webAppInstallStatus');
+    const installGuide = $('webAppInstallGuide');
+    const ua = navigator.userAgent || '';
+    const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isAndroid = /Android/i.test(ua);
+    const isWindows = /Windows/i.test(ua);
+
     const syncInstallBtn = (canInstall) => {
-      if (!installBtn) return;
       const standalone = !!(Native && Native.isStandalonePWA && Native.isStandalonePWA());
-      installBtn.classList.toggle('hidden', standalone || !canInstall);
+      if (installBtn) {
+        installBtn.classList.toggle('hidden', standalone || !canInstall);
+      }
       if (standalone && installStatus) {
         installStatus.textContent = 'Running as installed offline StudyPaws App ✓';
+      }
+      if (installGuide) {
+        if (standalone) {
+          installGuide.innerHTML = 'Installed on your device! All focus sessions, lo-fi audio &amp; pets work offline.';
+        } else if (isIOS) {
+          installGuide.innerHTML = '📱 <strong>iPhone / iPad (Safari):</strong> Tap the <strong>Share (⎋)</strong> button in Safari → tap <strong>Add to Home Screen</strong> → tap <strong>Add</strong> for a full-screen offline app!';
+        } else if (canInstall) {
+          installGuide.innerHTML = 'Click <strong>Install StudyPaws App</strong> above to add StudyPaws to your home screen or desktop!';
+        } else if (isAndroid) {
+          installGuide.innerHTML = '🤖 <strong>Android:</strong> Open browser menu (⋮) → tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.';
+        } else if (isWindows) {
+          installGuide.innerHTML = '🪟 <strong>Windows (Edge / Chrome):</strong> Click the <strong>Install (⊕)</strong> icon in the address bar, or download the native <code>.exe</code> below.';
+        } else {
+          installGuide.innerHTML = '💻 <strong>Desktop / Mobile:</strong> Use your browser’s <strong>Install app</strong> / <strong>Add to Home Screen</strong> option to run StudyPaws offline!';
+        }
       }
     };
     if (webBtn && window.SP_PLATFORM === 'web') {
       webBtn.classList.remove('hidden');
+      syncInstallBtn(!!(Native && Native.canInstallPWA && Native.canInstallPWA()));
       webBtn.onclick = () => {
         syncInstallBtn(!!(Native && Native.canInstallPWA && Native.canInstallPWA()));
         openModal('modal-webapp');

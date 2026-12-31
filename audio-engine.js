@@ -254,6 +254,20 @@ window.AudioEngine = (function () {
     }
   }
 
+  // Unlock / resume Web Audio cleanly on iOS Safari & mobile touch gestures
+  const unlockAudioOnGesture = () => {
+    if (ctx && ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+  };
+  if (typeof document !== 'undefined') {
+    document.addEventListener('touchstart', unlockAudioOnGesture, { passive: true });
+    document.addEventListener('pointerdown', unlockAudioOnGesture, { passive: true });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) unlockAudioOnGesture();
+    });
+  }
+
   function createNoiseBuffer(type) {
     const sampleRate = ctx.sampleRate;
     const len = sampleRate * 3;
